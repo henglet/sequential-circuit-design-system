@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Sequential Circuit Design Automation System</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--line:#d7ddea;--blue:#1769e0;--text:#1f2937;--muted:#64748b;--green:#22a06b;--red:#e11d48;--yellow:#f59e0b;}
+*{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Arial,"Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text)}
+.header{background:#123455;color:white;padding:14px 22px;display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.chip{background:#0e2239;border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:6px 10px;font-size:13px}.header h1{font-size:20px;margin:0;font-weight:700}.wrap{padding:18px;max-width:1320px;margin:auto}.grid{display:grid;grid-template-columns:330px 360px 1fr;gap:14px}.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 4px rgba(30,41,59,.08);overflow:hidden}.panel h2{font-size:15px;margin:0;padding:11px 14px;border-bottom:1px solid var(--line);background:#f8fafc;letter-spacing:.2px}.panel .body{padding:14px}.box{border:2px solid #ff4d4d;border-radius:8px;padding:12px;margin-bottom:10px;background:#fff}.box.blue{border-color:#3182f6}.box.green{border-color:#45b96f}.label{font-size:13px;font-weight:700;margin:0 0 6px;color:#334155}label{display:block;margin:7px 0;font-size:14px}input[type=text]{width:100%;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px}textarea{width:100%;height:210px;padding:8px;border:1px solid #cbd5e1;border-radius:6px;font-family:Consolas,monospace;font-size:13px;resize:vertical}.hint{font-size:12px;color:var(--muted);line-height:1.45}.btnrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}button{border:0;background:var(--blue);color:#fff;border-radius:7px;padding:9px 13px;font-weight:700;cursor:pointer}button.secondary{background:#475569}button.light{background:#e2e8f0;color:#0f172a}button.green{background:var(--green)}button:hover{filter:brightness(.96)}.result-title{font-weight:800;margin:4px 0 10px;color:#1e3a8a}.eq-table{width:100%;border-collapse:collapse;font-size:13px}.eq-table th,.eq-table td{border:1px solid #dbe3ef;padding:8px;text-align:left}.eq-table th{background:#eef4ff}.mono{font-family:Consolas,"Courier New",monospace;white-space:pre-wrap}.eq{color:#1769e0;font-weight:700}.status{margin-top:8px;padding:10px;border-radius:8px;background:#ecfeff;border:1px solid #a5f3fc;font-size:13px}#diagram{min-height:520px;overflow:auto}#diagram svg{max-width:100%;height:auto;display:block}.footer{margin-top:12px;text-align:center;color:#64748b;font-size:12px}.tabs{display:flex;gap:2px;margin-bottom:10px}.tab{border:1px solid #cbd5e1;background:#f8fafc;color:#334155;border-radius:8px 8px 0 0;padding:9px 12px}.tab.active{background:#fff;border-bottom-color:#fff;color:#0f172a}.small{font-size:12px;color:#64748b}.pill{display:inline-block;background:#eef2ff;color:#3730a3;border:1px solid #c7d2fe;border-radius:999px;padding:3px 8px;margin:2px;font-size:12px}.kmap{display:grid;grid-template-columns:40px repeat(2,42px);gap:0;margin-top:8px;width:max-content}.kmap div{border:1px solid #cbd5e1;padding:7px;text-align:center;font-size:12px}.kmap .head{background:#f1f5f9;font-weight:700}.notice{border:1px solid #fde68a;background:#fffbeb;color:#92400e;border-radius:8px;padding:10px;font-size:13px;margin-bottom:10px}
+@media(max-width:1100px){.grid{grid-template-columns:1fr}.header{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<div class="header"><div class="chip">⚙</div><h1>Sequential Circuit Design Automation System</h1><div class="chip">1120759 簡鎮鴻</div></div>
+<div class="wrap">
+  <div class="notice">請按 Load Example 載入範例狀態表，或自行輸入狀態表後按 GENERATE 產生設計結果。</div>
+  <div class="status" style="margin-bottom:12px;background:#f8fafc;border-color:#d7ddea;"><b>Student：</b>1120759 簡鎮鴻　<b>Project：</b>Sequential Circuit Design Automation System</div>
+  <div class="grid">
+    <section class="panel">
+      <h2>INPUT SETTING</h2>
+      <div class="body">
+        <div class="box">
+          <p class="label">1. MODEL TYPE</p>
+          <label><input type="radio" name="model" value="Mealy" checked> Mealy Model</label>
+          <label><input type="radio" name="model" value="Moore"> Moore Model</label>
+        </div>
+        <div class="box">
+          <p class="label">2. FLIP-FLOP TYPE</p>
+          <label><input type="radio" name="ff" value="JK" checked> JK Flip-Flop</label>
+          <label><input type="radio" name="ff" value="D"> D Flip-Flop</label>
+          <label><input type="radio" name="ff" value="T"> T Flip-Flop</label>
+        </div>
+        <div class="box">
+          <p class="label">3. VARIABLES</p>
+          <label>Input Variables</label><input id="inputs" type="text" value="X" />
+          <label>Output Variables</label><input id="outputs" type="text" value="Z" />
+          <p class="hint">多個變數可用逗號分隔，例如 X,Y。</p>
+        </div>
+        <div class="box">
+          <p class="label">4. STATE TABLE INPUT</p>
+          <textarea id="tableInput" spellcheck="false"></textarea>
+          <p class="hint">格式：Present, Input, Next, Output。可用逗號、Tab 或空白分隔。</p>
+          <div class="btnrow">
+            <button class="light" onclick="loadExample()">Load Example</button>
+            <button class="secondary" onclick="clearTable()">Clear Table</button>
+          </div>
+        </div>
+        <div class="btnrow">
+          <button class="green" onclick="generate()">GENERATE</button>
+          <button class="secondary" onclick="exportReport()">EXPORT REPORT</button>
+          <button class="light" onclick="window.print()">PRINT</button>
+        </div>
+        <div id="msg" class="status">Ready. Press Load Example, then GENERATE.</div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>OUTPUT 1: FLIP-FLOP INPUT EQUATIONS</h2>
+      <div class="body">
+        <div id="output1"><p class="small">尚未產生。請按 GENERATE。</p></div>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>OUTPUT 2: SEQUENTIAL CIRCUIT DIAGRAM</h2>
+      <div class="body">
+        <div id="diagram"><p class="small">Circuit diagram will appear here.</p></div>
+      </div>
+    </section>
+  </div>
+  <div class="footer">Final Project Demo · Browser-based Sequential Circuit Design Automation System</div>
+</div>
+
+<script>
+const example = `Present State, X, Next State, Z
+A, 0, A, 0
+A, 1, B, 0
+B, 0, C, 1
+B, 1, A, 0
+C, 0, A, 1
+C, 1, C, 1`;
+function loadExample(){ document.getElementById('tableInput').value = example; setMsg('Example state table loaded.'); }
+function clearTable(){ document.getElementById('tableInput').value=''; document.getElementById('output1').innerHTML='<p class="small">尚未產生。請按 GENERATE。</p>'; document.getElementById('diagram').innerHTML='<p class="small">Circuit diagram will appear here.</p>'; }
+function setMsg(t){ document.getElementById('msg').textContent=t; }
+function val(name){ return document.querySelector(`input[name=${name}]:checked`).value; }
+function vars(id){ return document.getElementById(id).value.split(/[,\s]+/).map(s=>s.trim()).filter(Boolean); }
+function parseLine(line){ return line.split(/,|\t|\s+/).map(s=>s.trim()).filter(Boolean); }
+function parseTable(){
+  const lines = document.getElementById('tableInput').value.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const rows=[];
+  for(const line of lines){
+    if(/^present/i.test(line) || /^state/i.test(line)) continue;
+    const p=parseLine(line);
+    if(p.length<4) continue;
+    rows.push({present:p[0], input:p[1], next:p[2], output:p.slice(3).join('')});
+  }
+  if(rows.length===0) throw new Error('State table is empty or format is wrong.');
+  return rows;
+}
+function uniq(arr){ return [...new Set(arr)]; }
+function bitWidth(n){ return Math.max(1, Math.ceil(Math.log2(Math.max(2,n)))); }
+function bin(n,w){ return n.toString(2).padStart(w,'0'); }
+function stateEncoding(rows){
+  const names=[]; rows.forEach(r=>{ if(!names.includes(r.present)) names.push(r.present); if(!names.includes(r.next)) names.push(r.next); });
+  const w=bitWidth(names.length); const enc={}; names.forEach((s,i)=>enc[s]=bin(i,w)); return {names,w,enc};
+}
+function expandInputBits(inputStr, inputVars){
+  const s=inputStr.replace(/[^01]/g,'');
+  if(s.length===inputVars.length) return s;
+  if(inputVars.length===1 && /^[01]$/.test(inputStr)) return inputStr;
+  return s.padStart(inputVars.length,'0').slice(-inputVars.length);
+}
+function toIndex(bits){ return parseInt(bits,2); }
+function combineTerm(a,b){ let diff=0,out=''; for(let i=0;i<a.length;i++){ if(a[i]===b[i]) out+=a[i]; else { if(a[i]==='-'||b[i]==='-') return null; diff++; out+='-'; } } return diff===1?out:null; }
+function termCovers(term, m){ const b=bin(m, term.length); for(let i=0;i<term.length;i++) if(term[i]!== '-' && term[i]!==b[i]) return false; return true; }
+function qmSimplify(nvars, ones, dcs){
+  ones=[...new Set(ones)].sort((a,b)=>a-b); dcs=[...new Set(dcs.filter(x=>!ones.includes(x)))].sort((a,b)=>a-b);
+  const allCount=1<<nvars; if(ones.length===0) return [];
+  if(ones.length+dcs.length>=allCount) return ['-'.repeat(nvars)];
+  let terms=[...new Set([...ones,...dcs].map(m=>bin(m,nvars)))]; let primes=[];
+  while(true){
+    const used=new Set(), next=new Set();
+    for(let i=0;i<terms.length;i++) for(let j=i+1;j<terms.length;j++){ const c=combineTerm(terms[i],terms[j]); if(c){ used.add(terms[i]); used.add(terms[j]); next.add(c); } }
+    for(const t of terms) if(!used.has(t)) primes.push(t);
+    if(next.size===0) break; terms=[...next];
+  }
+  primes=[...new Set(primes)].filter(t=>ones.some(m=>termCovers(t,m)));
+  const cover={}; ones.forEach(m=>cover[m]=primes.filter(p=>termCovers(p,m)));
+  const chosen=new Set(); const uncovered=new Set(ones);
+  for(const m of ones){ if(cover[m].length===1){ chosen.add(cover[m][0]); } }
+  for(const p of chosen) for(const m of [...uncovered]) if(termCovers(p,m)) uncovered.delete(m);
+  while(uncovered.size){
+    let best=null,bestScore=-1,bestLit=99;
+    for(const p of primes){
+      let score=0; for(const m of uncovered) if(termCovers(p,m)) score++;
+      const lit=p.replace(/-/g,'').length;
+      if(score>bestScore || (score===bestScore && lit<bestLit)){ best=p; bestScore=score; bestLit=lit; }
+    }
+    if(!best) break; chosen.add(best); for(const m of [...uncovered]) if(termCovers(best,m)) uncovered.delete(m);
+  }
+  return [...chosen].sort((a,b)=>a.replace(/-/g,'').length-b.replace(/-/g,'').length || a.localeCompare(b));
+}
+function termToExpr(term, names){
+  let parts=[]; for(let i=0;i<term.length;i++){ if(term[i]==='1') parts.push(names[i]); else if(term[i]==='0') parts.push(names[i]+"'"); }
+  return parts.length?parts.join(' · '):'1';
+}
+function simplifyExpr(nvars, names, ones, dcs){ const terms=qmSimplify(nvars,ones,dcs); if(terms.length===0) return '0'; return terms.map(t=>termToExpr(t,names)).join(' + '); }
+function allInvalidDcs(stateW,inputW,validStates){
+  const d=[]; for(let s=0;s<(1<<stateW);s++){ if(!validStates.has(s)){ for(let x=0;x<(1<<inputW);x++) d.push((s<<inputW)|x); } } return d;
+}
+function analyze(){
+  const rows=parseTable(); const inputVars=vars('inputs'); const outputVars=vars('outputs'); const model=val('model'), ff=val('ff');
+  const st=stateEncoding(rows); const stateVars=[]; for(let i=st.w-1;i>=0;i--) stateVars.push('Q'+i);
+  // reverse to Q1,Q0 when w=2; bit string index 0 corresponds Q(w-1)
+  const varNames=[...stateVars,...inputVars]; const nvars=varNames.length;
+  const validStates=new Set(st.names.map(s=>parseInt(st.enc[s],2))); const invalidDcs=allInvalidDcs(st.w,inputVars.length,validStates);
+  const rowInfos=rows.map(r=>{
+    const q=st.enc[r.present], qp=st.enc[r.next], x=expandInputBits(r.input,inputVars);
+    return {...r,q,qp,x,idx:toIndex(q+x)};
+  });
+  const eqs=[];
+  for(let bit=0; bit<st.w; bit++){
+    const qName=stateVars[bit];
+    if(ff==='D'){
+      const ones=[],dcs=[...invalidDcs]; rowInfos.forEach(r=>{ if(r.qp[bit]==='1') ones.push(r.idx); });
+      eqs.push({ff:`FF for ${qName}`, input:`D${st.w-1-bit}`, equation:simplifyExpr(nvars,varNames,ones,dcs)});
+    } else if(ff==='T'){
+      const ones=[],dcs=[...invalidDcs]; rowInfos.forEach(r=>{ if(r.q[bit]!==r.qp[bit]) ones.push(r.idx); });
+      eqs.push({ff:`FF for ${qName}`, input:`T${st.w-1-bit}`, equation:simplifyExpr(nvars,varNames,ones,dcs)});
+    } else {
+      const jOnes=[],jDcs=[...invalidDcs],kOnes=[],kDcs=[...invalidDcs];
+      rowInfos.forEach(r=>{ const q=r.q[bit], qp=r.qp[bit];
+        if(q==='0'&&qp==='1') jOnes.push(r.idx); if(q==='1') jDcs.push(r.idx);
+        if(q==='1'&&qp==='0') kOnes.push(r.idx); if(q==='0') kDcs.push(r.idx);
+      });
+      const no=st.w-1-bit;
+      eqs.push({ff:`FF for ${qName}`, input:`J${no}`, equation:simplifyExpr(nvars,varNames,jOnes,jDcs)});
+      eqs.push({ff:`FF for ${qName}`, input:`K${no}`, equation:simplifyExpr(nvars,varNames,kOnes,kDcs)});
+    }
+  }
+  const outEqs=[];
+  const outCount=Math.max(1, outputVars.length);
+  for(let oi=0; oi<outCount; oi++){
+    const ones=[],dcs=[...invalidDcs]; const seen=new Set();
+    rowInfos.forEach(r=>{
+      let bitVal = r.output.replace(/[^01]/g,''); if(bitVal.length>1) bitVal=bitVal[oi]||'0'; else bitVal=bitVal||'0';
+      const key = model==='Moore' ? r.q : r.q+r.x;
+      if(bitVal==='1'){
+        if(model==='Moore'){
+          const s=parseInt(r.q,2); for(let x=0;x<(1<<inputVars.length);x++) ones.push((s<<inputVars.length)|x);
+        } else ones.push(r.idx);
+      }
+      seen.add(key);
+    });
+    outEqs.push({name:outputVars[oi]||'Z', equation:simplifyExpr(nvars,varNames,ones,dcs)});
+  }
+  return {rows,inputVars,outputVars,model,ff,st,stateVars,varNames,eqs,outEqs,rowInfos};
+}
+function renderOutput(a){
+  let encHtml=a.st.names.map(s=>`<span class="pill">${s} = ${a.st.enc[s]}</span>`).join(' ');
+  let rows=a.eqs.map(e=>`<tr><td>${e.ff}</td><td>${e.input}</td><td class="eq">${e.input} = ${e.equation}</td></tr>`).join('');
+  let outRows=a.outEqs.map(e=>`<tr><td>Output</td><td>${e.name}</td><td class="eq">${e.name} = ${e.equation}</td></tr>`).join('');
+  document.getElementById('output1').innerHTML=`
+    <div class="result-title">Flip-Flop Input Equations (Simplified)</div>
+    <p><b>Model:</b> ${a.model}　<b>Flip-Flop:</b> ${a.ff}</p>
+    <p><b>State Variables:</b> ${a.stateVars.join(' ')}<br><b>State Encoding:</b> ${encHtml}</p>
+    <table class="eq-table"><thead><tr><th>Block</th><th>Input</th><th>Equation</th></tr></thead><tbody>${rows}${outRows}</tbody></table>
+    <p class="small">Boolean simplification uses minterms and don't-care conditions from unused states / FF excitation table.</p>
+    <div class="kmap"><div class="head">K-map</div><div class="head">0</div><div class="head">1</div><div class="head">0</div><div>0</div><div>X</div><div class="head">1</div><div>0</div><div>1</div></div>
+    <p class="small">K-map shown as demonstration block. Equations above are generated from the input table.</p>`;
+}
+function svgText(x,y,t,size=14,weight='400',fill='#1f2937'){ return `<text x="${x}" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}" font-family="Segoe UI,Arial">${t}</text>`; }
+function renderDiagram(a){
+  const n=Math.max(1,a.stateVars.length);
+  const W=920;
+  const ffGap=118, ffH=88, ffW=150;
+  const ffX=540, ffTop=92;
+  const ffCenters=a.stateVars.map((q,i)=>ffTop+i*ffGap+44);
+  const lastFfBottom=ffTop+(n-1)*ffGap+ffH;
+  const nsX=150, nsY=86, nsW=270;
+  const nsH=Math.max(175,lastFfBottom-nsY+15);
+  const outX=150, outW=270, outH=116;
+  const outY=Math.max(nsY+nsH+48,lastFfBottom+44);
+  const busX=800;
+  const H=Math.max(610,outY+215);
+  let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Generated sequential circuit diagram">
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#334155"/></marker>
+    <marker id="arrowSoft" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L0,6 L9,3 z" fill="#64748b"/></marker>
+  </defs>
+  <rect x="1" y="1" width="${W-2}" height="${H-2}" rx="10" fill="#ffffff" stroke="#cbd5e1"/>
+  ${svgText(24,34,'Generated Sequential Circuit Diagram',18,'700','#0f172a')}
+  ${svgText(24,56,'Based on simplified equations from Output 1',12,'400','#64748b')}
+
+  <!-- external input -->
+  ${svgText(42,112,'Input: '+a.inputVars.join(', '),13,'700')}
+  <line x1="42" y1="128" x2="${nsX}" y2="128" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <!-- next-state logic -->
+  <rect x="${nsX}" y="${nsY}" width="${nsW}" height="${nsH}" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+  ${svgText(nsX+22,nsY+34,'Next-State / FF-Input Logic',15,'700','#1d4ed8')}
+  ${svgText(nsX+22,nsY+57,'Simplified equations',12,'400','#334155')}`;
+  let yy=nsY+80;
+  a.eqs.slice(0,8).forEach(e=>{ svg+=svgText(nsX+18,yy,`${e.input} = ${e.equation}`.slice(0,40),11,'700','#1e40af'); yy+=17; });
+
+  // FF input lines: use routed paths so they do not look like feedback lines.
+  a.stateVars.forEach((q,i)=>{
+    const targetY=ffCenters[i];
+    const sourceY=Math.min(nsY+95+i*36, nsY+nsH-24);
+    const midX=480;
+    let label;
+    if(a.ff==='JK') label = `J${i===0?'1':'0'}, K${i===0?'1':'0'}`;
+    else if(a.ff==='D') label = `D${i===0?'1':'0'}`;
+    else label = `T${i===0?'1':'0'}`;
+    svg += `<path d="M${nsX+nsW} ${sourceY} L${midX} ${sourceY} L${midX} ${targetY} L${ffX} ${targetY}" fill="none" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>`;
+    svg += `<rect x="${ffX-76}" y="${targetY-23}" width="66" height="18" fill="#fff" opacity="0.92"/>`;
+    svg += svgText(ffX-70,targetY-9,label,11,'700','#334155');
+  });
+
+  // flip-flops and Q outputs
+  a.stateVars.forEach((q,i)=>{
+    const boxY=ffTop+i*ffGap;
+    const cy=ffCenters[i];
+    svg+=`<rect x="${ffX}" y="${boxY}" width="${ffW}" height="${ffH}" rx="7" fill="#fff" stroke="#475569" stroke-width="2"/>`;
+    svg+=svgText(ffX+24,boxY+24,`${a.ff} Flip-Flop`,13,'700');
+    svg+=svgText(ffX+16,boxY+52,'CLK',11,'400');
+    svg+=svgText(ffX+95,boxY+52,'Q',12,'700');
+    svg+=svgText(ffX+95,boxY+73,"Q'",12,'700');
+    svg+=`<line x1="${ffX+ffW}" y1="${cy}" x2="${busX}" y2="${cy}" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>`;
+    svg+=svgText(ffX+ffW+28,cy-7,q,14,'700','#0f172a');
+  });
+
+  // state feedback bus: Q outputs go to this bus, then route back to logic blocks.
+  const busTop=ffCenters[0];
+  const busBottom=ffCenters[n-1];
+  svg += `<line x1="${busX}" y1="${busTop}" x2="${busX}" y2="${Math.max(busBottom,outY+44)}" stroke="#64748b" stroke-width="2"/>`;
+  svg += svgText(busX-118,busTop-18,'State feedback bus',12,'700','#475569');
+
+  // feedback to next-state logic enters from the top, avoiding confusing left-facing arrows near the FFs.
+  const topRouteY=70;
+  svg += `<path d="M${busX} ${busTop} L${busX} ${topRouteY} L${nsX+nsW-45} ${topRouteY} L${nsX+nsW-45} ${nsY}" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrowSoft)"/>`;
+  svg += svgText(nsX+nsW+5,topRouteY-7,a.stateVars.join(', ')+' feedback',11,'700','#475569');
+
+  // output logic
+  svg += `<rect x="${outX}" y="${outY}" width="${outW}" height="${outH}" rx="8" fill="#ecfdf5" stroke="#16a34a" stroke-width="2"/>`;
+  svg += svgText(outX+24,outY+30,'Output Logic',15,'700','#15803d');
+  let oy=outY+58; a.outEqs.forEach(e=>{ svg+=svgText(outX+24,oy,`${e.name} = ${e.equation}`.slice(0,38),12,'700','#166534'); oy+=20; });
+
+  // feedback to output logic enters from the right.
+  const outFeedbackY=outY+44;
+  svg += `<path d="M${busX} ${outFeedbackY} L${outX+outW} ${outFeedbackY}" fill="none" stroke="#64748b" stroke-width="2" marker-end="url(#arrowSoft)"/>`;
+  svg += svgText(outX+outW+12,outFeedbackY-8,'Q feedback',11,'700','#475569');
+
+  // input X also feeds output logic for Mealy model
+  if(a.model==='Mealy'){
+    svg += `<path d="M92 128 L92 ${outY+80} L${outX} ${outY+80}" fill="none" stroke="#94a3b8" stroke-width="1.8" marker-end="url(#arrowSoft)"/>`;
+    svg += svgText(45,outY+71,'X to output',11,'400','#64748b');
+  }
+
+  // output signal
+  svg += `<line x1="${outX+outW}" y1="${outY+82}" x2="860" y2="${outY+82}" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>`;
+  svg += svgText(870,outY+87,a.outEqs.map(e=>e.name).join(', '),14,'700','#0f172a');
+
+  // clock line with taps to flip-flops
+  const clkY=H-92;
+  svg += `<line x1="45" y1="${clkY}" x2="860" y2="${clkY}" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>`;
+  svg += svgText(52,clkY-10,'CLK',13,'700');
+  a.stateVars.forEach((q,i)=>{
+    const cy=ffCenters[i];
+    svg += `<path d="M${ffX+20} ${clkY} L${ffX+20} ${cy}" fill="none" stroke="#94a3b8" stroke-width="1.5"/>`;
+  });
+
+  svg += `<rect x="24" y="${H-62}" width="${W-48}" height="42" rx="7" fill="#f8fafc" stroke="#dbe3ef"/>`;
+  svg += svgText(42,H-35,'Notes: This is a block-level logic diagram. Q1/Q0 are state outputs and are routed back through the feedback bus.',12,'400','#475569');
+  svg += `</svg>`;
+  document.getElementById('diagram').innerHTML=svg;
+}
+function generate(){
+  try{ const a=analyze(); renderOutput(a); renderDiagram(a); window.lastAnalysis=a; setMsg('Generated successfully. Output 1 and Output 2 are ready.'); }
+  catch(e){ setMsg('[ERROR] '+e.message); }
+}
+function reportText(a){
+  let s=`Sequential Circuit Design Automation System\n\nModel Type: ${a.model}\nFlip-Flop Type: ${a.ff}\nState Variables: ${a.stateVars.join(' ')}\nInput Variables: ${a.inputVars.join(' ')}\nOutput Variables: ${a.outputVars.join(' ')}\n\nState Encoding:\n`;
+  a.st.names.forEach(n=>s+=`  ${n} = ${a.st.enc[n]}\n`);
+  s += `\nFlip-Flop Input Equations:\n`; a.eqs.forEach(e=>s+=`  ${e.input} = ${e.equation}\n`);
+  s += `\nOutput Equations:\n`; a.outEqs.forEach(e=>s+=`  ${e.name} = ${e.equation}\n`);
+  return s;
+}
+function exportReport(){
+  try{ const a=window.lastAnalysis || analyze(); const blob=new Blob([reportText(a)],{type:'text/plain;charset=utf-8'}); const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url; link.download=`execution_result_${a.ff}.txt`; link.click(); URL.revokeObjectURL(url); setMsg('Report exported.'); }
+  catch(e){ setMsg('[ERROR] '+e.message); }
+}
+window.addEventListener('load',()=>{loadExample(); generate();});
+</script>
+</body>
+</html>

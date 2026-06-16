@@ -1,0 +1,9 @@
+Student: 1120759 簡鎮鴻
+Model Type: Mealy
+Flip-Flop Type: JK
+State Encoding: A=00, B=01, C=10
+J1 = Q0 · X'
+K1 = X'
+J0 = Q1' · X
+K0 = 1
+Z = Q1 + Q0 · X'
